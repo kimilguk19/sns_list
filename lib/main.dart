@@ -6,120 +6,89 @@ void main() {
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
-  // 이 위젯은 애플리케이션의 루트입니다.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      // 이 부분을 추가하여 디버그 배너를 숨깁니다.
+      debugShowCheckedModeBanner: false,
+      title: 'SNS 리스트',
       theme: ThemeData(
-        // 이 부분은 애플리케이션의 테마입니다.
-        //
-        // 다음을 시도해 보세요: "flutter run"으로 애플리케이션을 실행합니다.
-        // 애플리케이션에 보라색 툴바가 표시됩니다. 그런 다음 앱을 종료하지 않고
-        // 아래 colorScheme의 seedColor를 Colors.green으로 변경한 다음
-        // "핫 리로드"를 호출합니다 (변경 사항을 저장하거나 Flutter 지원 IDE에서
-        // "핫 리로드" 버튼을 누르거나 앱을 시작하는 데 명령줄을 사용한 경우 "r"을 누릅니다).
-        //
-        // 카운터가 0으로 다시 설정되지 않았습니다. 애플리케이션
-        // 상태는 리로드 중에 손실되지 않습니다. 상태를 재설정하려면 대신 핫 재시작을
-        // 사용합니다.
-        //
-        // 이것은 값뿐만 아니라 코드에도 적용됩니다. 대부분의 코드 변경 사항은
-        // 핫 리로드만으로 테스트할 수 있습니다.
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        useMaterial3: true,
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      home: const MyHomePage(),
     );
   }
 }
 
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // 이 위젯은 애플리케이션의 홈페이지입니다. 상태 저장 위젯이므로
-  // 모양에 영향을 미치는 필드가 포함된 State 객체(아래에 정의됨)가
-  // 있습니다.
-
-  // 이 클래스는 상태에 대한 구성입니다. 부모(이 경우 App 위젯)에서
-  // 제공하고 State의 빌드 메서드에서 사용하는 값(이 경우 제목)을
-  // 보유합니다. 위젯 하위 클래스의 필드는 항상 "final"로 표시됩니다.
-
-  final String title;
-
+  const MyHomePage({super.key});
   @override
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // setState를 호출하면 Flutter 프레임워크에 이 State에서
-      // 무언가가 변경되었음을 알리고, 이로 인해 아래의 빌드 메서드가 다시 실행되어
-      // 디스플레이가 업데이트된 값을 반영할 수 있습니다. setState()를 호출하지 않고
-      // _counter를 변경하면 빌드 메서드가 다시 호출되지 않으므로
-      // 아무 일도 일어나지 않는 것처럼 보입니다.
-      _counter++;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    // 이 메서드는 setState가 호출될 때마다 다시 실행됩니다(예: 위에서 수행한
-    // _incrementCounter 메서드).
-    //
-    // Flutter 프레임워크는 빌드 메서드를 빠르게 다시 실행하도록 최적화되어 있으므로
-    // 위젯의 인스턴스를 개별적으로 변경할 필요 없이 업데이트해야 하는 모든 것을
-    // 다시 빌드할 수 있습니다.
+    //return const Placeholder();
     return Scaffold(
-      appBar: AppBar(
-        // 다음을 시도해 보세요: 여기의 색상을 특정 색상(예: Colors.amber)으로 변경하고
-        // 핫 리로드를 트리거하여 다른 색상은 그대로 유지하면서 AppBar의 색상이
-        // 변경되는 것을 확인합니다.
-        backgroundColor: Theme
-            .of(context)
-            .colorScheme
-            .inversePrimary,
-        // 여기서는 App.build 메서드에서 만든 MyHomePage 객체의 값을 가져와
-        // 앱바 제목을 설정하는 데 사용합니다.
-        title: Text(widget.title),
+      appBar: _buildAppBar(), //외부 _buildAppBar()로 분리예정
+      body: Column(
+        children: [
+          _buildSearchTextField(), //외부 _buildSearchTextField()로 분리
+          SizedBox(height: 16), // 여백 높이 16 지정
+          _buildMessageList(), //외부 _buildMessageList()로 분리
+        ],
       ),
-      body: Center(
-        // Center는 레이아웃 위젯입니다. 단일 자식을 사용하고
-        // 부모의 가운데에 배치합니다.
-        child: Column(
-          // Column도 레이아웃 위젯입니다. 자식 목록을 사용하고
-          // 세로로 정렬합니다. 기본적으로 자식에 맞게 가로 크기를 조정하고
-          // 부모만큼 높이를 조정하려고 합니다.
-          //
-          // Column에는 크기를 조정하고 자식을 배치하는 방법을 제어하는 다양한
-          // 속성이 있습니다. 여기서는 mainAxisAlignment를 사용하여 자식을 세로로
-          // 가운데 정렬합니다. Column은 세로이므로 주 축은 세로 축입니다(교차 축은
-          // 가로).
-          //
-          // 다음을 시도해 보세요: "debug painting"을 호출합니다(IDE에서 "Toggle Debug Paint"
-          // 작업을 선택하거나 콘솔에서 "p"를 누릅니다). 각 위젯의 와이어프레임을
-          // 확인합니다.
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            const Text('버튼을 누른 횟수:'),
-            Text(
-              '$_counter',
-              style: Theme
-                  .of(context)
-                  .textTheme
-                  .headlineMedium,
-            ),
-          ],
+    );
+  }
+  Container _buildSearchTextField() {// 메세지 검색어 입력 부분(아래)
+    return Container(
+      child: TextField(
+        decoration: InputDecoration(
+          hintText: '검색어를 입력하세요',
+          prefixIcon: const Icon(Icons.search),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10.0)),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: '증가',
-        child: const Icon(Icons.add),
-      ), // 이 후행 쉼표는 빌드 메서드의 자동 서식을 더 좋게 만듭니다.
+    );
+  }
+  Expanded _buildMessageList() {// 메세지 리스트 부분(아래)
+    //ListView라는 위젯을 사용하기 전에 내용이 길이나 높이가 화면보다 클 때, 스크롤을 자동으로 생성해 주는 Expanded 위젯으로 감싼다.(아래)
+    return Expanded(
+      child: ListView.builder(
+        itemCount: 5,
+        itemBuilder: (BuildContext context, int index) {
+          return Card(// 리스트 뷰 아이템을 카드로 감싸면, 디자인을 향상 시킬 수 있다.
+            child: ListTile(title: Text('SNS $index')),
+          );
+        },
+      ),
+    );
+  }
+
+  AppBar _buildAppBar() {
+    return AppBar(
+      title: Text('SNS 리스트'),
+      centerTitle: true, //타이틀을 가운데로 정렬
+      titleTextStyle: TextStyle(
+        // AppBar의 타이틀 텍스트 스타일을 설정합니다.
+        color: Colors.white, //타이틀 색상을 흰색으로
+        fontSize: 20,
+        fontWeight: FontWeight.bold,
+      ),
+      // *제미나이에 AppBar에 색상은 deepPurple에서 amber로, 방향은 topLeft에서 bottomRight로 그라데이션을 추가하고, 그림자 효과를 추가해줘. 라고 요청
+      flexibleSpace: Container(
+        // flexibleSpace를 사용하여 그라데이션 배경 추가
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Colors.deepPurple, Colors.amber], // 시작 색상과 끝 색상
+            begin: Alignment.topLeft, // 그라데이션 시작 위치
+            end: Alignment.bottomRight, // 그라데이션 끝 위치
+          ),
+        ),
+      ),
+      elevation: 4.0, // AppBar에 그림자 효과를 추가합니다. (기본값은 4.0)
     );
   }
 }
