@@ -28,11 +28,28 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
+  String _searchQuery = ''; // 검색어를 저장할 변수
+  // 고정된 데이터가 아닌 메세지 List를 생성
+  late List<String> messageList; // 단 late로 나중에 값을 추가하겠다고 명시.
+  late List<bool> _isFavoriteList; // 좋아요 버튼에 상태를 추가하기 위한 조기값없는 변수 선언
+  // 클래스의 초기값을 설정하는 초기화 메서드로 앱 실행 시 자동 실행되는 함수이다.(생명주기함수)
+  @override
+  void initState() {
+    super.initState(); // 항상 super.initState()를 먼저 호출해야 합니다.
+    messageList = [
+      "첫 번째 SNS 메시지입니다.",
+      "두 번째 특별한 이야기",
+      "세 번째 Flutter 개발 일기",
+      "네 번째 맛집 탐방 후기",
+      "다섯 번째 주말 계획 공유",
+    ];
+    _isFavoriteList = List.generate(messageList.length, (index) => false); // 기본값으로 false (좋아요 안 함) 설정
+  }
   @override
   Widget build(BuildContext context) {
     //return const Placeholder();
     return Scaffold(
-      appBar: _buildAppBar(), //외부 _buildAppBar()로 분리예정
+      appBar: _buildAppBar(), //외부 _buildAppBar()로 분리
       body: Column(
         children: [
           _buildSearchTextField(), //외부 _buildSearchTextField()로 분리
@@ -45,6 +62,12 @@ class _MyHomePageState extends State<MyHomePage> {
   Container _buildSearchTextField() {// 메세지 검색어 입력 부분(아래)
     return Container(
       child: TextField(
+        // onChanged 이벤트 핸들러는 검색어가 변경될 때마다 익명 함수를 호출하며,
+        onChanged: (value) {
+          setState(() { // setState 함수는 변수값 변경 시 화면을 자동으로 재생 시켜준다.
+            _searchQuery = value;
+          });
+        },
         decoration: InputDecoration(
           hintText: '검색어를 입력하세요',
           prefixIcon: const Icon(Icons.search),
@@ -54,13 +77,31 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
   Expanded _buildMessageList() {// 메세지 리스트 부분(아래)
+    // 검색된 messageList 값을 지정. chain 함수는 앞에서 부터 실행-해석한다.
+    List<String> filteredList = messageList.where((item) => item.toLowerCase().contains(_searchQuery.toLowerCase())).toList();
     //ListView라는 위젯을 사용하기 전에 내용이 길이나 높이가 화면보다 클 때, 스크롤을 자동으로 생성해 주는 Expanded 위젯으로 감싼다.(아래)
     return Expanded(
       child: ListView.builder(
-        itemCount: 5,
+        itemCount: filteredList.length,
         itemBuilder: (BuildContext context, int index) {
           return Card(// 리스트 뷰 아이템을 카드로 감싸면, 디자인을 향상 시킬 수 있다.
-            child: ListTile(title: Text('SNS $index')),
+            child: ListTile(
+                leading: CircleAvatar(
+                  child: Icon(Icons.person, color: Colors.white),
+                  backgroundColor: Colors.pink[400],
+                ),
+                title: Text('SNS $index'),
+                subtitle: Text(filteredList[index]),
+                trailing: IconButton(
+                  icon: Icon(_isFavoriteList[index] ? Icons.favorite : Icons.favorite_border),
+                  onPressed: () { // onPressed()은 외부함수로 만들지 않고, 익명함수로 대체 () {}
+                    // setState 함수는 변수값 변경 시 화면을 자동으로 재생 시켜준다.
+                    setState(() {
+                      _isFavoriteList[index] = !_isFavoriteList[index];
+                    });
+                  },
+                ),
+            ),
           );
         },
       ),
