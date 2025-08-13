@@ -61,6 +61,11 @@ class _MyHomePageState extends State<MyHomePage> {
   }
   Container _buildSearchTextField() {// 메세지 검색어 입력 부분(아래)
     return Container(
+      margin: EdgeInsets.all(16.0), // 모든 방향에 16.0의 마진을 적용합니다.
+      decoration: BoxDecoration(
+        color: Colors.deepPurple[300], // 배경색을 deepPurple[300]으로 설정합니다.
+        borderRadius: BorderRadius.circular(20.0), // 모든 모서리를 20.0의 반지름으로 둥글게 만듭니다.
+      ),
       child: TextField(
         // onChanged 이벤트 핸들러는 검색어가 변경될 때마다 익명 함수를 호출하며,
         onChanged: (value) {
@@ -68,10 +73,17 @@ class _MyHomePageState extends State<MyHomePage> {
             _searchQuery = value;
           });
         },
+        cursorColor: Colors.white, // 커서 색상을 흰색으로 설정합니다.
+        style: TextStyle(color: Colors.white), // 텍스트 스타일을 흰색으로 설정합니다.
         decoration: InputDecoration(
+          hintStyle: TextStyle(color: Colors.white), // 힌트 텍스트 스타일을 흰색으로 설정합니다.
           hintText: '검색어를 입력하세요',
-          prefixIcon: const Icon(Icons.search),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10.0)),
+          prefixIcon: const Icon(Icons.search, color: Colors.white), // 검색 아이콘,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(20.0), borderSide: BorderSide.none),
+          focusedBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: Colors.deepOrange, width: 2.0),
+            borderRadius: BorderRadius.circular(20.0),
+          ),
         ),
       ),
     );
@@ -85,22 +97,30 @@ class _MyHomePageState extends State<MyHomePage> {
         itemCount: filteredList.length,
         itemBuilder: (BuildContext context, int index) {
           return Card(// 리스트 뷰 아이템을 카드로 감싸면, 디자인을 향상 시킬 수 있다.
+            color: index % 2 == 0
+                ? Colors.amber[200]
+                : Colors.deepPurple[200], // 3항연산자, 짝수면 앞이 실행됨.
+            elevation: 4.0, // 그림자 효과를 추가합니다.
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20.0),
+            ),
             child: ListTile(
-                leading: CircleAvatar(
-                  child: Icon(Icons.person, color: Colors.white),
-                  backgroundColor: Colors.pink[400],
-                ),
-                title: Text('SNS $index'),
-                subtitle: Text(filteredList[index]),
-                trailing: IconButton(
-                  icon: Icon(_isFavoriteList[index] ? Icons.favorite : Icons.favorite_border),
-                  onPressed: () { // onPressed()은 외부함수로 만들지 않고, 익명함수로 대체 () {}
-                    // setState 함수는 변수값 변경 시 화면을 자동으로 재생 시켜준다.
-                    setState(() {
-                      _isFavoriteList[index] = !_isFavoriteList[index];
-                    });
-                  },
-                ),
+              leading: CircleAvatar(
+                child: Icon(Icons.person, color: Colors.white),
+                backgroundColor: Colors.pink[400],
+              ),
+              title: Text('SNS $index', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.deepPurple)),
+              subtitle: Text(filteredList[index]),
+              trailing: IconButton(
+                icon: Icon(_isFavoriteList[index] ? Icons.favorite : Icons.favorite_border,
+                  color: _isFavoriteList[index] ? Colors.red : Colors.deepPurple,),
+                onPressed: () { // onPressed()은 외부함수로 만들지 않고, 익명함수로 대체 () {}
+                  // setState 함수는 변수값 변경 시 화면을 자동으로 재생 시켜준다.
+                  setState(() {
+                    _isFavoriteList[index] = !_isFavoriteList[index];
+                  });
+                },
+              ),
             ),
           );
         },
@@ -130,6 +150,7 @@ class _MyHomePageState extends State<MyHomePage> {
         ),
       ),
       elevation: 4.0, // AppBar에 그림자 효과를 추가합니다. (기본값은 4.0)
+      shadowColor: Colors.black, // 그림자 색상,
     );
   }
 }
